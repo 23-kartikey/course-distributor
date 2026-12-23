@@ -1,35 +1,20 @@
 {
-  "info": {
-    "_postman_id": "9946b57e-3549-4d84-bd5f-36ef1f023325",
-    "name": "CourseDistributor",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "50835711",
-    "_collection_link": "https://go.postman.co/collection/50835711-9946b57e-3549-4d84-bd5f-36ef1f023325?source=collection_link"
-  },
+  "info": {"name": "Course Distributor", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"baseUrl","value":"http://localhost:8081"},{"key":"token","value":""},{"key":"courseId","value":"1"}],
   "item": [
-    {
-      "name": "PostUser",
-      "request": {
-        "method": "GET",
-        "header": []
-      },
-      "response": []
-    },
-    {
-      "name": "PostCourse",
-      "request": {
-        "method": "GET",
-        "header": []
-      },
-      "response": []
-    },
-    {
-      "name": "LikeCourse",
-      "request": {
-        "method": "GET",
-        "header": []
-      },
-      "response": []
-    }
+    {"name":"Register", "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/auth/register","body":{"mode":"raw","raw":"{\"username\":\"student_demo\",\"email\":\"student_demo@example.test\",\"password\":\"DemoPassword123!\"}"}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().token);"]}}]},
+    {"name":"Login", "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/auth/login","body":{"mode":"raw","raw":"{\"usernameOrEmail\":\"student_demo\",\"password\":\"DemoPassword123!\"}"}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"]}}]},
+    {"name":"Browse and filter", "request":{"method":"GET","url":"{{baseUrl}}/public/courses?page=0&size=6&search=Spring&sort=name,asc"}},
+    {"name":"Create course", "request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/courses/new","body":{"mode":"formdata","formdata":[{"key":"name","value":"Concurrent Systems Demo","type":"text"},{"key":"shortDescription","value":"Limited seat demo course","type":"text"},{"key":"description","value":"Optimistic locking demonstration","type":"text"},{"key":"capacity","value":"10","type":"text"}]}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) pm.collectionVariables.set('courseId', pm.response.json().id);"]}}]},
+    {"name":"Course detail and cache", "request":{"method":"GET","url":"{{baseUrl}}/public/courses/{{courseId}}"}},
+    {"name":"Update own course", "request":{"method":"PUT","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/courses/{{courseId}}","body":{"mode":"raw","raw":"{\"name\":\"Concurrent Systems Demo\",\"shortDescription\":\"Updated course description\",\"description\":\"Optimistic locking demo\",\"capacity\":10}"}}},
+    {"name":"Enroll", "request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/courses/{{courseId}}/enrollments"}},
+    {"name":"Duplicate enrollment (expect 409)", "request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/courses/{{courseId}}/enrollments"}},
+    {"name":"Cancel enrollment", "request":{"method":"DELETE","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/courses/{{courseId}}/enrollments/me"}},
+    {"name":"Like course", "request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/like/{{courseId}}"}},
+    {"name":"Unauthorized enrollment (expect 401)", "request":{"method":"POST","url":"{{baseUrl}}/courses/{{courseId}}/enrollments"}},
+    {"name":"Metrics", "request":{"method":"GET","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/actuator/prometheus"}},
+    {"name":"Create disposable course", "request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/courses/new","body":{"mode":"formdata","formdata":[{"key":"name","value":"Disposable Demo Course","type":"text"},{"key":"shortDescription","value":"This course can be deleted","type":"text"},{"key":"description","value":"Disposable example","type":"text"},{"key":"capacity","value":"5","type":"text"}]}},"event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) pm.collectionVariables.set('emptyCourseId', pm.response.json().id);"]}}]},
+    {"name":"Delete own empty course", "request":{"method":"DELETE","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{token}}","type":"string"}]},"url":"{{baseUrl}}/courses/{{emptyCourseId}}"}}
   ]
 }

@@ -11,7 +11,7 @@ public record RegisterRequest(
     @Size(min = 8, max = 50)
     String password, 
     @NotBlank(message = "Username can't be empty")
-    @Size(min = 1, max = 50)
+    @Size(min = 1, max = 40)
     String username){
     
 }

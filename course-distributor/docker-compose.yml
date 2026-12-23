@@ -1,57 +1,50 @@
-version: '3.9'
-
 services:
-
   postgres:
     image: postgres:17
-    container_name: course_distributor_postgres
-
-    restart: always
-
     environment:
       POSTGRES_DB: course_distributor
-      POSTGRES_USER: kartikey
-      POSTGRES_PASSWORD: password
-      TZ: Asia/Kolkata
-
-    ports:
-      - "5432:5432"
-
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-    networks:
-      - payment-network
-  
+      POSTGRES_USER: ${POSTGRES_USER:-kartikey}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kartikey} -d course_distributor"]
+      interval: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/course_distributor
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-kartikey}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    ports: ["127.0.0.1:8081:8080"]
+    volumes: ["uploads:/app/uploads"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      retries: 12
+  frontend:
+    build:
+      context: ../course-distributor-frontend
+      args: {VITE_API_URL: "http://localhost:8081/"}
+    ports: ["127.0.0.1:3000:80"]
+    depends_on:
+      backend: {condition: service_healthy}
 volumes:
   postgres_data:
-
-networks:
-  payment-network:
-
-
-  # mysql:
-  #   image: mysql:8.4
-  #   container_name: course_distributor_sql
-
-  #   restart: always
-
-  #   environment:
-  #     MYSQL_ROOT_PASSWORD: root
-  #     MYSQL_DATABASE: course_distributor
-  #     MYSQL_USER: kartikey
-  #     MYSQL_PASSWORD: password
-  #   ports:
-  #     - "3307:3306"
-
-  #   volumes:
-  #     - mysql_data:/var/lib/mysql
-
-  #   networks:
-  #     - payment-network
-
-# volumes:
-#   mysql_data:
-
-# networks:
-#   payment-network:
+  uploads:

@@ -1,0 +1,10 @@
+.idea/
+.vscode/
+**/target/
+**/node_modules/
+**/dist/
+**/uploads/
+**/.env
+**/.env.local
+*.log
+__pycache__/

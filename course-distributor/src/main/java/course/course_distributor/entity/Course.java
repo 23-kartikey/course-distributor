@@ -11,6 +11,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Version;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -40,7 +42,7 @@ public class Course{
 
     private String thumbnailUrl;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id")
     private User author;
 
@@ -54,5 +56,16 @@ public class Course{
 
     @ManyToMany(mappedBy="likedCourses")
     private Set<User> likes;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private int capacity = 100;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private int enrolledCount = 0;
+
+    @Version
+    private long version;
 
 }

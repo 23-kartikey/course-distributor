@@ -4,6 +4,8 @@ export type Course = {
     shortDescription: string,
     thumbnailUrl?: string,
     authorId: number
+    capacity?: number,
+    enrolledCount?: number
 };
 
 

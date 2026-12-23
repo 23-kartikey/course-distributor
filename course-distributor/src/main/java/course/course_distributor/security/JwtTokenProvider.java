@@ -64,12 +64,15 @@ public class JwtTokenProvider {
 
     public boolean validateToken(String token){
 
-        Jwts.parser()
+        try { Jwts.parser()
             .verifyWith((SecretKey) key())
             .build()
             .parseSignedClaims(token);
 
-        return true;
+            return true;
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+            return false;
+        }
 
     }
 

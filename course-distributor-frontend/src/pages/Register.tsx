@@ -17,7 +17,7 @@ const Register = () => {
     const [success, setSuccess] = useState(false);
     const [fail, setFail] = useState(false);
     const [valid, setValid] = useState(false);
-    const [show, setShow] = useState(false);
+    const show = registerForm.username.length > 0;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 
@@ -27,6 +27,7 @@ const Register = () => {
             ...prev,
             [name]:value
         }));
+        if (name === "username") setValid(false);
 
     }
 
@@ -37,10 +38,8 @@ const Register = () => {
             setValid(response);
         }
         if(registerForm.username.length>0){
-            setShow(true);
             validateUsername();
         }
-        if(registerForm.username.length==0) setValid(false);
     }, [registerForm.username]);
 
 

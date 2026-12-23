@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 
 type AuthContextType = {
@@ -10,12 +11,12 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }:{ children: React.ReactNode }) => {
 
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem("token"));
 
     useEffect(()=>{
-        const token = localStorage.getItem("token");
-
-        setIsAuthenticated(!!token);
+        const expired = () => setIsAuthenticated(false);
+        window.addEventListener("auth-expired", expired);
+        return () => window.removeEventListener("auth-expired", expired);
     }, []);
 
     const login = (token : string, username: string) => {
@@ -25,9 +26,8 @@ export const AuthProvider = ({ children }:{ children: React.ReactNode }) => {
     }
 
     const logout = () => {
-        // localStorage.removeItem("token");
-        // localStorage.removeItem("username");
-        localStorage.clear();
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
         setIsAuthenticated(false);
     }
 

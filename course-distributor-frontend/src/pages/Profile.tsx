@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { UserProfileType } from "../types/user";
 import { getProfile } from "../services/UserService";
 import "../styles/Profile.css";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 
@@ -10,12 +10,8 @@ import { useAuth } from "../contexts/AuthContext";
 const Profile = () => {
 
     const { isAuthenticated } = useAuth();
-    console.log("Profile:", isAuthenticated);
     const navigate = useNavigate();
-    if(!isAuthenticated){
-        alert(isAuthenticated);
-        window.location.href=("/login");
-    }
+    console.log("Profile:", isAuthenticated);
 
     const [profile, setProfile] = useState<UserProfileType>(
         {
@@ -45,6 +41,7 @@ const Profile = () => {
         fetchUserProfile();
     }, []);
 
+    if (!isAuthenticated) return <Navigate to="/login" replace />;
     return(
         <div className="profile-page">
             <div className="profile-container">

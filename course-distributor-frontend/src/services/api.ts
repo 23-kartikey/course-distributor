@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-    baseURL:"http://localhost:8080/"
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080/"
 })
 
 API.interceptors.request.use((config) => {
@@ -15,5 +15,14 @@ API.interceptors.request.use((config) => {
     return config;
 
 })
+
+API.interceptors.response.use(response => response, error => {
+    if (error.response?.status === 401 && !error.config?.url?.startsWith("/auth/")) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
+        window.dispatchEvent(new Event("auth-expired"));
+    }
+    return Promise.reject(error);
+});
 
 export default API;

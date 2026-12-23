@@ -6,44 +6,10 @@ import "../styles/Courses.css";
 
 const Courses = () =>{
     
-    const [courses, setCourses] = useState<Course[]>([{
-            id:1,
-            name: "",
-            shortDescription: "",
-            authorId: 0
-        },
-        {
-            id:2,
-            name: "",
-            shortDescription: "",
-            authorId: 0
-        },
-        {
-        id:3,
-        name: "Flunk",
-        shortDescription: "",
-        authorId: 0
-    },
-    {
-            id:4,
-            name: "",
-            shortDescription: "",
-            authorId: 0
-        },
-        {
-            id:5,
-            name: "",
-            shortDescription: "",
-            authorId: 0
-        },
-        {
-        id:6,
-        name: "",
-        shortDescription: "",
-        authorId: 0
-    }
-
-    ])
+    const [courses, setCourses] = useState<Course[]>([]);
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
 
@@ -51,22 +17,27 @@ const Courses = () =>{
 
         const fetchCourses= async() => {
             try{
-                const response = await getCourses(page);
+                setLoading(true);
+                const response = await getCourses(page, search);
                 setCourses(response.content);
                 setTotalPages(response.totalPages);
             }
-            catch(error){
-                console.log("Unable to fetch courses", error);
+            catch{
+                setError("Unable to load courses");
             }
+            finally { setLoading(false); }
         }
 
         fetchCourses();
 
 
-    }, [page])
+    }, [page, search])
 
     return(
         <div className="courses-page">
+            <input aria-label="Search courses" placeholder="Search courses" value={search} onChange={e => {setPage(0); setSearch(e.target.value)}} />
+            {loading && <p>Loading courses...</p>}
+            {error && <p role="alert">{error}</p>}
             <div className = "course-grid">
                 {
                     courses.map(course => (
@@ -92,7 +63,7 @@ const Courses = () =>{
 
                 <button
                     disabled={
-                        page === totalPages - 1
+                        page >= totalPages - 1
                     }
 
                     onClick = {()=>

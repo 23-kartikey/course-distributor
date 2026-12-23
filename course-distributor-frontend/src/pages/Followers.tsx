@@ -24,7 +24,7 @@ const Followers = () => {
             }
         }
         loadFollowers(localId);
-    }, []);
+    }, [localId]);
 
     return(
         <ul>

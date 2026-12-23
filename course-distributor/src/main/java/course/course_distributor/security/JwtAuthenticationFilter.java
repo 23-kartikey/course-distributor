@@ -46,7 +46,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = getTokenFromRequest(request);
 
-        logger.info("=========TOKEN: {}", token);
 
         if(StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)){
 
@@ -74,7 +73,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private String getTokenFromRequest(HttpServletRequest request){
 
         String bearerToken =  request.getHeader("Authorization");
-        logger.info("==========BEARER TOKEN: {}", bearerToken);
         if(StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")){
             return bearerToken.substring(7, bearerToken.length());
         }

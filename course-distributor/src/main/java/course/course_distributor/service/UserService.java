@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -14,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import course.course_distributor.dto.EditProfileResponse;
@@ -31,6 +31,7 @@ public class UserService {
     private UserRepository userRepo;
 
 
+    @Transactional(readOnly = true)
     public UserProfileResponse getUserProfile(String username){
         User user = userRepo.findByUsernameOrEmail(username, username).orElseThrow(()->new UsernameNotFoundException(username));
         return UserProfileResponse
@@ -46,6 +47,7 @@ public class UserService {
                     .build();
     }
 
+    @Transactional(readOnly = true)
     public UserProfileResponse getUserProfile(Long id, String username){
         User owner = userRepo.findByUsername(username).orElseThrow(()->new UsernameNotFoundException(username));
         User user = userRepo.findById(id).orElseThrow(()->new UsernameNotFoundException("User with id: "+id+" not  found"));
@@ -63,11 +65,13 @@ public class UserService {
                     .build();
     }
 
+    @Transactional(readOnly = true)
     public EditProfileResponse getEditProfile(String username){
         User user = userRepo.findByUsernameOrEmail(username, username).orElseThrow(()->new UsernameNotFoundException(username));
         return new EditProfileResponse(user.getFirstName(), user.getLastName(), user.getUsername(), user.getAbout());
     }
 
+    @Transactional
     public EditProfileResponse editProfile(String usernameOrEmail, String firstName, String lastName, String username, String about, MultipartFile profilePicture)throws IOException{
         logger.info("++++Inside Edit Profile method++++++");
         User user = userRepo.findByUsernameOrEmail(usernameOrEmail, usernameOrEmail)
@@ -96,6 +100,7 @@ public class UserService {
 
     }
 
+    @Transactional
     public void followUser(String username, Long id){
         User followedUser = userRepo.findById(id).orElseThrow(()->new UsernameNotFoundException("User with id: "+id+" not found"));
         User user = userRepo.findByUsername(username).orElseThrow(()->new UsernameNotFoundException(username));
@@ -103,6 +108,7 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional
     public void unfollowUser(String username, Long id){
         User followedUser = userRepo.findById(id).orElseThrow(()->new UsernameNotFoundException("User with id: "+id+" not found"));
         User user = userRepo.findByUsername(username).orElseThrow(()->new UsernameNotFoundException(username));
@@ -110,11 +116,13 @@ public class UserService {
         userRepo.save(user);
     }
 
+    @Transactional(readOnly = true)
     public Set<FollowersResponse> getFollowers(Long id){
         User user = userRepo.findById(id).orElseThrow(()->new UsernameNotFoundException("User not found - "+id));
         return user.getFollowers().stream().map(this::toFollowersResponse).collect(Collectors.toSet());
     }
 
+    @Transactional(readOnly = true)
     public Set<FollowersResponse> getFollowing(Long id){
         User user = userRepo.findById(id).orElseThrow(()->new UsernameNotFoundException("User not found - "+id));
         return user.getFollowing().stream().map(this::toFollowersResponse).collect(Collectors.toSet());

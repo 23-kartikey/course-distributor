@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { EditProfileType, UserProfileType } from "../types/user";
-import { editUserProfile, getEditUserProfile, getUserProfile } from "../services/UserService";
+import type { EditProfileType } from "../types/user";
+import { editUserProfile, getEditUserProfile } from "../services/UserService";
 import { checkUsername } from "../services/AuthService";
 import { useNavigate } from "react-router-dom";
 import "../styles/EditProfile.css";
